@@ -1,0 +1,11 @@
+<svg width="680" height="408" viewBox="0 0 680 408" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_1_44)">
+<rect width="680" height="408" fill="white"/>
+<g clip-path="url(#paint0_angular_1_44_clip_path)" data-figma-skip-parse="true"><g transform="matrix(0.2265 0.366969 -0.3175 0.26179 356 313.802)"><foreignObject x="-1101.3" y="-1101.3" width="2202.6" height="2202.6"><div xmlns="http://www.w3.org/1999/xhtml" style="background:conic-gradient(from 90deg,rgba(247, 247, 247, 1) 0deg,rgba(235, 235, 235, 1) 360deg);height:100%;width:100%;opacity:1"></div></foreignObject></g></g><rect width="680" height="408" data-figma-gradient-fill="{&#34;type&#34;:&#34;GRADIENT_ANGULAR&#34;,&#34;stops&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.97083336114883423,&#34;g&#34;:0.97083336114883423,&#34;b&#34;:0.97083336114883423,&#34;a&#34;:1.0},&#34;position&#34;:0.0},{&#34;color&#34;:{&#34;r&#34;:0.92500001192092896,&#34;g&#34;:0.92500001192092896,&#34;b&#34;:0.92500001192092896,&#34;a&#34;:1.0},&#34;position&#34;:1.0}],&#34;transform&#34;:{&#34;m00&#34;:453.00003051757812,&#34;m01&#34;:-635.00006103515625,&#34;m02&#34;:447.00009155273438,&#34;m10&#34;:733.9377441406250,&#34;m11&#34;:523.58074951171875,&#34;m12&#34;:-314.95755004882812},&#34;opacity&#34;:1.0,&#34;blendMode&#34;:&#34;NORMAL&#34;,&#34;stopsVar&#34;:[],&#34;visible&#34;:true}"/>
+</g>
+<defs>
+<clipPath id="paint0_angular_1_44_clip_path"><rect width="680" height="408"/></clipPath><clipPath id="clip0_1_44">
+<rect width="680" height="408" fill="white"/>
+</clipPath>
+</defs>
+</svg>

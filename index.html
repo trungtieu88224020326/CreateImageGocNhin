@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo ảnh Góc nhìn VnExpress</title>
+
+    <!-- Google Fonts: Asap, Roboto Slab (Mẫu mặc định) & Playfair Display, Be Vietnam Pro (Mẫu trích dẫn tạp chí) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Asap:wght@700&family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@700;800&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Cropper.js để cắt ảnh -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+    <!-- Thư viện html2canvas để xuất ảnh -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <style>
+        /* === CẤU HÌNH CSS CƠ BẢN === */
+        :root {
+            --brand-color: #9f224e; /* Đỏ thẫm/mận chín đặc trưng VnExpress */
+            --editorial-accent: #8f1f3e; /* Đỏ rượu vang mẫu trích dẫn */
+            --editorial-bg: #f6f5ef; /* Nền giấy kem nhẹ */
+            --text-dark: #333333;
+            --text-main: #444444;
+            --text-muted: #666666;
+            --border-color: #d1d5db;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            color: var(--text-dark);
+        }
+
+        .app-wrapper {
+            display: flex;
+            gap: 32px;
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            max-width: 1240px;
+            width: 100%;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        /* === BẢNG ĐIỀU KHIỂN (CONTROLS PANEL) === */
+        .controls-panel {
+            width: 350px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .controls-panel h2 {
+            margin: 0 0 4px 0;
+            font-size: 20px;
+            color: var(--text-dark);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            font-size: 12px;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .label-hint {
+            font-weight: 400;
+            font-size: 11px;
+            text-transform: none;
+            letter-spacing: 0;
+            color: #888;
+        }
+
+        .control-group input[type="text"],
+        .control-group input[type="number"],
+        .control-group input[type="file"],
+        .control-group textarea {
+            padding: 9px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            width: 100%;
+            background: #fff;
+        }
+
+        .control-group input:focus,
+        .control-group textarea:focus {
+            outline: none;
+            border-color: var(--brand-color);
+            box-shadow: 0 0 0 2px rgba(159, 34, 78, 0.12);
+        }
+
+        .control-group textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .control-group.dimmed {
+            opacity: 0.55;
+        }
+
+        /* Bộ chọn Template & Kích thước */
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .option-btn.span-full {
+            grid-column: 1 / -1;
+        }
+
+        .option-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            padding: 9px 11px;
+            border: 1.5px solid #e2e6ec;
+            border-radius: 8px;
+            background: #fafafa;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.18s ease;
+            font-family: inherit;
+        }
+
+        .option-btn:hover {
+            border-color: #c28ca0;
+            background: #fdf7f9;
+        }
+
+        .option-btn.active {
+            border-color: var(--brand-color);
+            background: #fdf2f6;
+            box-shadow: 0 0 0 1px var(--brand-color);
+        }
+
+        .option-btn .opt-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .option-btn.active .opt-title {
+            color: var(--brand-color);
+        }
+
+        .option-btn .opt-sub {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        /* Ô tự điền kích thước */
+        .custom-size-row {
+            display: none;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 8px;
+            align-items: center;
+            margin-top: 4px;
+            padding: 10px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .custom-size-row.visible {
+            display: grid;
+        }
+
+        .custom-size-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .custom-size-field span {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .btn-swap-size {
+            margin-top: 15px;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            color: #555;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .btn-swap-size:hover {
+            border-color: var(--brand-color);
+            color: var(--brand-color);
+        }
+
+        /* Slider cỡ chữ */
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .range-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--brand-color);
+            cursor: pointer;
+        }
+
+        .range-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--brand-color);
+            min-width: 38px;
+            text-align: right;
+        }
+
+        /* Checkbox filter styles */
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: 2px;
+        }
+
+        .checkbox-label {
+            display: flex !important;
+            justify-content: flex-start !important;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+            color: var(--text-dark) !important;
+            cursor: pointer;
+            text-transform: none !important;
+            letter-spacing: 0 !important;
+        }
+
+        .checkbox-label input {
+            cursor: pointer;
+            accent-color: var(--brand-color);
+        }
+
+        .btn-export {
+            background-color: var(--brand-color);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, opacity 0.2s;
+            margin-top: 6px;
+        }
+
+        .btn-export:hover {
+            background-color: #7a1a3c;
+        }
+
+        .btn-export:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        /* Modal Crop Ảnh */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .modal-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            width: 460px;
+            max-width: 92%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .modal-content h3 {
+            margin: 0;
+            color: var(--text-dark);
+            font-size: 18px;
+        }
+        .img-container {
+            width: 100%;
+            max-height: 400px;
+            background: #eee;
+        }
+        .img-container img {
+            max-width: 100%;
+            display: block;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--text-dark);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: var(--brand-color);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* === KHU VỰC HIỂN THỊ (PREVIEW PANEL) === */
+        .preview-panel {
+            flex: 1;
+            min-width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .preview-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .preview-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--text-dark);
+        }
+
+        .size-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f3f4f6;
+            color: #374151;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .preview-stage {
+            width: 100%;
+            min-height: 440px;
+            background: #f4f5f7;
+            border: 1px dashed #d1d5db;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: auto;
+        }
+
+        /* === CẤU HÌNH BANNER XUẤT ẢNH CHUNG === */
+        .banner {
+            width: 680px;
+            height: 408px;
+            position: relative;
+            overflow: hidden;
+            background-color: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08), 0 0 0 1px #e5e7eb;
+            flex-shrink: 0;
+        }
+
+        .template-view {
+            display: none;
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .banner[data-template="classic"] .tpl-classic {
+            display: block;
+        }
+
+        .banner[data-template="editorial"] .tpl-editorial {
+            display: flex;
+        }
+
+        /* =========================================================
+           TEMPLATE 1: MẶC ĐỊNH (ĐANG CÓ - GÓC NHÌN VNEXPRESS)
+           Biến --c-u là hệ số tỷ lệ động (1.0 tại 680x408)
+           ========================================================= */
+        .tpl-classic {
+            --c-u: 1;
+            --q-scale: 1;
+        }
+
+        .tpl-classic .banner-bg-img {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        .tpl-classic .banner-content {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            height: 100%;
+            padding: calc(35px * var(--c-u)) calc(40px * var(--c-u));
+            display: flex;
+            justify-content: space-between;
+            gap: calc(24px * var(--c-u));
+        }
+
+        .tpl-classic .left-col {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .tpl-classic .category {
+            font-family: 'Roboto Slab', serif;
+            font-size: calc(20px * var(--c-u));
+            font-weight: 700;
+            color: var(--text-main);
+            border-bottom: max(1px, calc(1px * var(--c-u))) solid var(--text-main);
+            padding-bottom: 0px;
+            margin-bottom: calc(22px * var(--c-u));
+            display: inline-table;
+            align-self: flex-start;
+            line-height: 1;
+        }
+
+        .tpl-classic .title {
+            font-family: 'Asap', sans-serif;
+            font-size: calc(29px * var(--c-u));
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.25;
+            margin-bottom: calc(12px * var(--c-u));
+            word-wrap: break-word;
+        }
+
+        .tpl-classic .quote {
+            font-family: Arial, sans-serif;
+            font-size: calc(28px * var(--c-u) * var(--q-scale));
+            font-weight: 400;
+            color: var(--text-muted);
+            line-height: 1.35;
+            flex-grow: 1;
+            white-space: pre-wrap;
+            overflow: hidden;
+            word-wrap: break-word;
+        }
+
+        .tpl-classic .logo {
+            margin-top: auto;
+            padding-top: calc(10px * var(--c-u));
+            display: flex;
+            align-items: center;
+        }
+
+        .tpl-classic .logo-img {
+            height: calc(24px * var(--c-u));
+            width: auto;
+            display: block;
+        }
+
+        .tpl-classic .right-col {
+            width: calc(165px * var(--c-u));
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: calc(40px * var(--c-u));
+        }
+
+        .tpl-classic .avatar-container {
+            width: calc(150px * var(--c-u));
+            height: calc(150px * var(--c-u));
+            border-radius: 50%;
+            overflow: hidden;
+            margin-bottom: calc(15px * var(--c-u));
+            background-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tpl-classic .avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tpl-classic .author-name {
+            font-family: Arial, sans-serif;
+            font-size: calc(16px * var(--c-u));
+            font-weight: bold;
+            color: var(--text-dark);
+            text-align: center;
+            margin-bottom: calc(4px * var(--c-u));
+            width: 100%;
+        }
+
+        .tpl-classic .author-title {
+            font-family: Arial, sans-serif;
+            font-size: calc(14px * var(--c-u));
+            color: var(--text-muted);
+            text-align: center;
+            width: 100%;
+            line-height: 1.3;
+        }
+
+        /* Template 1: Tự động tối ưu bố cục dọc/vuông khi chọn size Dọc (2160x2700) hoặc Tự điền dạng dọc */
+        .banner[data-orientation="portrait"] .tpl-classic .banner-content {
+            flex-direction: column;
+            justify-content: space-between;
+            padding: calc(42px * var(--c-u)) calc(42px * var(--c-u));
+            gap: calc(18px * var(--c-u));
+        }
+
+        .banner[data-orientation="portrait"] .tpl-classic .left-col {
+            height: auto;
+            flex: 1;
+        }
+
+        .banner[data-orientation="portrait"] .tpl-classic .logo {
+            position: absolute;
+            right: calc(42px * var(--c-u));
+            bottom: calc(36px * var(--c-u));
+            padding-top: 0;
+        }
+
+        .banner[data-orientation="portrait"] .tpl-classic .right-col {
+            width: 100%;
+            flex-direction: row;
+            align-items: center;
+            margin-top: 0;
+            gap: calc(18px * var(--c-u));
+            padding-right: calc(150px * var(--c-u));
+        }
+
+        .banner[data-orientation="portrait"] .tpl-classic .avatar-container {
+            width: calc(108px * var(--c-u));
+            height: calc(108px * var(--c-u));
+            margin-bottom: 0;
+        }
+
+        .banner[data-orientation="portrait"] .tpl-classic .author-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .banner[data-orientation="portrait"] .tpl-classic .author-name,
+        .banner[data-orientation="portrait"] .tpl-classic .author-title {
+            text-align: left;
+        }
+
+        /* =========================================================
+           TEMPLATE 2: TRÍCH DẪN TẠP CHÍ (THEO HÌNH ĐÍNH KÈM)
+           Biến --e-u là hệ số tỷ lệ động chuẩn hoá theo khung ảnh
+           ========================================================= */
+        .tpl-editorial {
+            --e-u: 1;
+            --q-scale: 1;
+            background: linear-gradient(160deg, #f8f7f2 0%, #f5f4ee 100%);
+            flex-direction: column;
+            justify-content: space-between;
+            padding: calc(44px * var(--e-u)) calc(44px * var(--e-u)) calc(40px * var(--e-u));
+            color: #141414;
+        }
+
+        /* Đầu trang: GÓC NHÌN ───────── */
+        .ed-header {
+            display: flex;
+            align-items: center;
+            gap: calc(14px * var(--e-u));
+            flex-shrink: 0;
+        }
+
+        .ed-category {
+            font-family: 'Be Vietnam Pro', Arial, sans-serif;
+            font-size: calc(16px * var(--e-u));
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--editorial-accent);
+            text-transform: uppercase;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .ed-rule {
+            width: calc(92px * var(--e-u));
+            height: max(1px, calc(1.6px * var(--e-u)));
+            background-color: var(--editorial-accent);
+            opacity: 0.9;
+        }
+
+        /* Khu vực trích dẫn trung tâm */
+        .ed-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: calc(18px * var(--e-u)) 0;
+            min-height: 0;
+        }
+
+        .ed-quote-mark {
+            width: calc(52px * var(--e-u));
+            height: calc(40px * var(--e-u));
+            margin-bottom: calc(18px * var(--e-u));
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .ed-quote-text {
+            font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            font-size: calc(38px * var(--e-u) * var(--q-scale));
+            font-weight: 700;
+            color: #111111;
+            line-height: 1.22;
+            letter-spacing: -0.01em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow: hidden;
+            max-width: 96%;
+        }
+
+        /* Chân trang: Tác giả (trái) + Logo VnExpress (phải dưới) */
+        .ed-footer {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: calc(12px * var(--e-u));
+            flex-shrink: 0;
+            padding-top: calc(10px * var(--e-u));
+        }
+
+        .ed-author-block {
+            display: flex;
+            align-items: center;
+            gap: calc(16px * var(--e-u));
+            min-width: 0;
+            flex: 1;
+        }
+
+        .ed-avatar-badge {
+            position: relative;
+            width: calc(104px * var(--e-u));
+            height: calc(104px * var(--e-u));
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ed-avatar-ring-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .ed-avatar-photo-wrap {
+            position: relative;
+            z-index: 2;
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            overflow: hidden;
+            background-color: #ecebe5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ed-avatar-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ed-nib-svg {
+            position: absolute;
+            top: -1%;
+            right: -1%;
+            width: 29%;
+            height: 29%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .ed-author-info {
+            display: flex;
+            flex-direction: column;
+            gap: calc(4px * var(--e-u));
+            min-width: 0;
+            padding-bottom: calc(12px * var(--e-u));
+        }
+
+        .ed-author-name {
+            font-family: 'Be Vietnam Pro', Arial, sans-serif;
+            font-size: calc(19.5px * var(--e-u));
+            font-weight: 700;
+            color: #1d1d1d;
+            line-height: 1.25;
+            word-wrap: break-word;
+        }
+
+        .ed-author-title {
+            font-family: 'Be Vietnam Pro', Arial, sans-serif;
+            font-size: calc(14.5px * var(--e-u));
+            font-style: italic;
+            font-weight: 400;
+            color: #555555;
+            line-height: 1.3;
+            word-wrap: break-word;
+        }
+
+        .ed-logo-wrap {
+            position: absolute;
+            right: 0;
+            bottom: calc(2px * var(--e-u));
+            flex-shrink: 0;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .ed-logo-wrap .logo-img {
+            height: calc(20px * var(--e-u));
+            width: auto;
+            display: block;
+        }
+
+        /* Template 2: Tối ưu thêm khi ở khổ Ngang (2400x1260, 680x408...) */
+        .banner[data-orientation="landscape"] .tpl-editorial {
+            padding: calc(28px * var(--e-u)) calc(42px * var(--e-u)) calc(26px * var(--e-u));
+        }
+
+        .banner[data-orientation="landscape"] .ed-body {
+            padding: calc(10px * var(--e-u)) 0;
+        }
+
+        .banner[data-orientation="landscape"] .ed-quote-mark {
+            width: calc(40px * var(--e-u));
+            height: calc(31px * var(--e-u));
+            margin-bottom: calc(10px * var(--e-u));
+        }
+
+        .banner[data-orientation="landscape"] .ed-quote-text {
+            font-size: calc(33px * var(--e-u) * var(--q-scale));
+            line-height: 1.22;
+            max-width: 100%;
+        }
+
+        .banner[data-orientation="landscape"] .ed-avatar-badge {
+            width: calc(78px * var(--e-u));
+            height: calc(78px * var(--e-u));
+        }
+
+        .banner[data-orientation="landscape"] .ed-author-name {
+            font-size: calc(18px * var(--e-u));
+        }
+
+        .banner[data-orientation="landscape"] .ed-author-title {
+            font-size: calc(14px * var(--e-u));
+        }
+
+        .banner[data-orientation="landscape"] .ed-logo-wrap .logo-img {
+            height: calc(22px * var(--e-u));
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <!-- BẢNG ĐIỀU KHIỂN -->
+        <div class="controls-panel">
+            <h2>Công cụ tạo ảnh</h2>
+
+            <!-- Chọn Template -->
+            <div class="control-group">
+                <label>Chọn Template</label>
+                <div class="option-grid" id="template-selector">
+                    <button type="button" class="option-btn active" data-template="classic">
+                        <span class="opt-title">Mẫu hiện có</span>
+                        <span class="opt-sub">Góc nhìn cổ điển</span>
+                    </button>
+                    <button type="button" class="option-btn" data-template="editorial">
+                        <span class="opt-title">Mẫu trích dẫn mới</span>
+                        <span class="opt-sub">Tạp chí &amp; logo VnExpress</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chọn kích thước -->
+            <div class="control-group">
+                <label>Chọn kích thước ảnh</label>
+                <div class="option-grid" id="size-selector">
+                    <button type="button" class="option-btn active" data-size="portrait">
+                        <span class="opt-title">Dọc (4:5)</span>
+                        <span class="opt-sub">2160 × 2700 px</span>
+                    </button>
+                    <button type="button" class="option-btn" data-size="landscape">
+                        <span class="opt-title">Ngang</span>
+                        <span class="opt-sub">2400 × 1260 px</span>
+                    </button>
+                    <button type="button" class="option-btn span-full" data-size="custom">
+                        <span class="opt-title">Tự điền kích thước</span>
+                        <span class="opt-sub">Nhập chiều rộng × chiều cao tùy chỉnh (px)</span>
+                    </button>
+                </div>
+
+                <!-- Khu vực nhập kích thước tùy chỉnh -->
+                <div class="custom-size-row" id="custom-size-row">
+                    <div class="custom-size-field">
+                        <span>Rộng (px)</span>
+                        <input type="number" id="in-custom-w" value="1080" min="200" max="5000" step="10">
+                    </div>
+                    <button type="button" class="btn-swap-size" id="btn-swap-size" title="Đảo chiều Rộng / Cao">⇄</button>
+                    <div class="custom-size-field">
+                        <span>Cao (px)</span>
+                        <input type="number" id="in-custom-h" value="1080" min="200" max="5000" step="10">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ảnh chân dung -->
+            <div class="control-group">
+                <label for="in-avatar">Ảnh chân dung tác giả</label>
+                <input type="file" id="in-avatar" accept="image/png, image/jpeg, image/webp">
+            </div>
+
+            <div class="control-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="chk-grayscale" checked>
+                    Chuyển ảnh về trắng đen
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="chk-remove-bg" checked>
+                    Xóa background (nền trắng)
+                </label>
+            </div>
+
+            <!-- Nội dung văn bản -->
+            <div class="control-group" id="group-title">
+                <label for="in-title">
+                    Tiêu đề bài viết
+                    <span class="label-hint" id="title-hint"></span>
+                </label>
+                <textarea id="in-title" placeholder="Nhập tiêu đề bài viết..."></textarea>
+            </div>
+
+            <div class="control-group">
+                <label for="in-quote">Đoạn trích dẫn</label>
+                <textarea id="in-quote" rows="4" placeholder="Nhập nội dung đoạn trích dẫn..."></textarea>
+            </div>
+
+            <div class="control-group">
+                <label for="in-quote-scale">Cỡ chữ trích dẫn</label>
+                <div class="range-row">
+                    <input type="range" id="in-quote-scale" min="70" max="135" value="100" step="2">
+                    <span class="range-value" id="quote-scale-val">100%</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="in-name">Tên tác giả</label>
+                <input type="text" id="in-name" value="" placeholder="VD: Nguyễn Sĩ Dũng">
+            </div>
+
+            <div class="control-group">
+                <label for="in-title-job">Chức danh</label>
+                <input type="text" id="in-title-job" value="" placeholder="VD: Chuyên gia chính sách công">
+            </div>
+
+            <button class="btn-export" id="btn-export">Xuất ảnh (PNG)</button>
+        </div>
+
+        <!-- KHU VỰC HIỂN THỊ BANNER -->
+        <div class="preview-panel">
+            <div class="preview-header">
+                <h2>Xem trước</h2>
+                <span class="size-badge" id="size-badge">Xuất ảnh: 2160 × 2700 px</span>
+            </div>
+
+            <div class="preview-stage">
+                <div class="banner" id="banner-canvas" data-template="classic" data-orientation="landscape">
+
+                    <!-- ============ TEMPLATE 1: MẶC ĐỊNH (ĐANG CÓ) ============ -->
+                    <div class="template-view tpl-classic">
+                        <!-- Nền -->
+                        <img src="/background.svg" class="banner-bg-img" alt="Background">
+
+                        <!-- Nội dung -->
+                        <div class="banner-content">
+                            <!-- Trái: Nội dung Text -->
+                            <div class="left-col">
+                                <div class="category">Góc nhìn</div>
+                                <div class="title" data-bind="title">Tiêu đề bài viết</div>
+                                <div class="quote" data-bind="quote">Nội dung đoạn trích dẫn.</div>
+                                <div class="logo">
+                                    <img src="/Logo_VnExpress.svg" class="logo-img" alt="VnExpress">
+                                </div>
+                            </div>
+
+                            <!-- Phải: Hình ảnh & Tác giả -->
+                            <div class="right-col">
+                                <div class="avatar-container">
+                                    <img class="avatar-output" src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23cccccc'/%3E%3Cpath d='M25 150 C 25 90, 125 90, 125 150' fill='%23ffffff'/%3E%3Ccircle cx='75' cy='65' r='35' fill='%23ffffff'/%3E%3C/svg%3E" alt="Avatar">
+                                </div>
+                                <div class="author-meta">
+                                    <div class="author-name" data-bind="name">Tên tác giả</div>
+                                    <div class="author-title" data-bind="job">Chức danh tác giả</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============ TEMPLATE 2: TRÍCH DẪN TẠP CHÍ ============ -->
+                    <div class="template-view tpl-editorial">
+                        <!-- Header: GÓC NHÌN ──────── -->
+                        <div class="ed-header">
+                            <span class="ed-category">GÓC NHÌN</span>
+                            <span class="ed-rule"></span>
+                        </div>
+
+                        <!-- Nội dung trích dẫn -->
+                        <div class="ed-body">
+                            <!-- Dấu ngoặc kép mở phong cách tạp chí -->
+                            <svg class="ed-quote-mark" viewBox="0 0 66 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M12.5 23.6C14 23.2 15.2 23 16.2 23C23.1 23 28.5 28.4 28.5 35.5C28.5 42.6 22.9 48.2 15.6 48.2C7.6 48.2 2 41.9 2 32.5C2 18.8 10.6 7.5 24.8 1.2L27 5.2C18.2 9.6 13.4 16.4 12.5 23.6Z" fill="#8F1F3E"/>
+                                <path d="M47.5 23.6C49 23.2 50.2 23 51.2 23C58.1 23 63.5 28.4 63.5 35.5C63.5 42.6 57.9 48.2 50.6 48.2C42.6 48.2 37 41.9 37 32.5C37 18.8 45.6 7.5 59.8 1.2L62 5.2C53.2 9.6 48.4 16.4 47.5 23.6Z" fill="#8F1F3E"/>
+                            </svg>
+
+                            <div class="ed-quote-text" data-bind="quote">Nội dung đoạn trích dẫn.</div>
+                        </div>
+
+                        <!-- Footer: Chân dung + Tác giả (trái) & Logo VnExpress (phải dưới) -->
+                        <div class="ed-footer">
+                            <div class="ed-author-block">
+                                <div class="ed-avatar-badge">
+                                    <!-- Khung tròn khắc nét chéo (được vẽ SVG line thuần để html2canvas hiển thị sắc nét) -->
+                                    <svg class="ed-avatar-ring-svg" id="ed-avatar-ring-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <circle cx="60" cy="60" r="58.2" fill="#F6F5EF" stroke="#4A4A4A" stroke-width="1.2"/>
+                                        <circle cx="60" cy="60" r="55.6" fill="none" stroke="#666666" stroke-width="0.9"/>
+                                        <g id="ed-hatch-lines" stroke="#8C8B86" stroke-width="0.75"></g>
+                                        <circle cx="60" cy="60" r="49.2" fill="none" stroke="#525252" stroke-width="1.1"/>
+                                    </svg>
+
+                                    <!-- Ảnh chân dung tròn -->
+                                    <div class="ed-avatar-photo-wrap">
+                                        <img class="avatar-output" src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23cccccc'/%3E%3Cpath d='M25 150 C 25 90, 125 90, 125 150' fill='%23ffffff'/%3E%3Ccircle cx='75' cy='65' r='35' fill='%23ffffff'/%3E%3C/svg%3E" alt="Avatar">
+                                    </div>
+
+                                    <!-- Biểu tượng ngòi bút góc phải trên vòng tròn -->
+                                    <svg class="ed-nib-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <g transform="rotate(45 20 20)">
+                                            <!-- Viền nền kem tách khỏi vòng tròn -->
+                                            <path d="M13 3H27L28.5 11.5H11.5L13 3Z" fill="#F6F5EF" stroke="#F6F5EF" stroke-width="4.5" stroke-linejoin="round"/>
+                                            <path d="M12 13H28L25 26L20 36L15 26L12 13Z" fill="#F6F5EF" stroke="#F6F5EF" stroke-width="4.5" stroke-linejoin="round"/>
+                                            <!-- Phần thân ngòi bút đỏ rượu -->
+                                            <path d="M14 4.5H26L27 10H13L14 4.5Z" fill="#8F1F3E"/>
+                                            <path d="M13 13H27L24.5 25.5L20 35L15.5 25.5L13 13Z" fill="#8F1F3E"/>
+                                            <!-- Khe mực và lỗ tròn ngòi bút -->
+                                            <rect x="19.2" y="21.5" width="1.6" height="13.5" fill="#F6F5EF"/>
+                                            <circle cx="20" cy="21" r="2.2" fill="#F6F5EF"/>
+                                        </g>
+                                    </svg>
+                                </div>
+
+                                <div class="ed-author-info">
+                                    <div class="ed-author-name" data-bind="name">Tên tác giả</div>
+                                    <div class="ed-author-title" data-bind="job">Chức danh tác giả</div>
+                                </div>
+                            </div>
+
+                            <!-- Logo VnExpress thay thế chữ V ở góc phải dưới -->
+                            <div class="ed-logo-wrap">
+                                <img src="/Logo_VnExpress.svg" class="logo-img" alt="VnExpress">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CROP ẢNH -->
+    <div class="modal-overlay" id="crop-modal">
+        <div class="modal-content">
+            <h3>Cắt ảnh chân dung</h3>
+            <div class="img-container">
+                <img id="image-to-crop" src="">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" id="btn-cancel-crop">Hủy</button>
+                <button class="btn-primary" id="btn-apply-crop">Áp dụng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- === LOGIC XỬ LÝ (JAVASCRIPT) === -->
+    <script>
+        // ============================================================
+        // 0. KHỞI TẠO HỌA TIẾT & INLINE ẢNH SVG (TRÁNH TAINTED CANVAS)
+        // ============================================================
+
+        // Vẽ các đường gạch chéo chính xác trong vòng tròn vành khuyên (49.2 <= r <= 55.6)
+        // Không dùng SVG <pattern> hay <clipPath> để html2canvas render sắc nét 100%
+        function buildEditorialHatchRing() {
+            const g = document.getElementById('ed-hatch-lines');
+            if (!g) return;
+            const cx = 60, cy = 60;
+            const rInner = 49.4;
+            const rOuter = 55.5;
+            const step = 3.2;
+            const ns = 'http://www.w3.org/2000/svg';
+
+            // Xét các đường thẳng góc 45°: y - cy = -(x - cx) + d  <=> u + v = d
+            for (let d = -80; d <= 80; d += step) {
+                // Giao điểm với vòng tròn tâm (0,0), bán kính R: u^2 + (d - u)^2 = R^2
+                // => 2u^2 - 2du + (d^2 - R^2) = 0
+                const discOuter = 2 * rOuter * rOuter - d * d;
+                if (discOuter <= 0) continue;
+
+                const sOuter = Math.sqrt(discOuter);
+                const uOut1 = (d - sOuter) / 2;
+                const uOut2 = (d + sOuter) / 2;
+
+                const discInner = 2 * rInner * rInner - d * d;
+                const segments = [];
+                if (discInner <= 0) {
+                    segments.push([uOut1, uOut2]);
+                } else {
+                    const sInner = Math.sqrt(discInner);
+                    const uIn1 = (d - sInner) / 2;
+                    const uIn2 = (d + sInner) / 2;
+                    segments.push([uOut1, uIn1]);
+                    segments.push([uIn2, uOut2]);
+                }
+
+                segments.forEach(([ua, ub]) => {
+                    const line = document.createElementNS(ns, 'line');
+                    line.setAttribute('x1', (cx + ua).toFixed(2));
+                    line.setAttribute('y1', (cy + (d - ua)).toFixed(2));
+                    line.setAttribute('x2', (cx + ub).toFixed(2));
+                    line.setAttribute('y2', (cy + (d - ub)).toFixed(2));
+                    g.appendChild(line);
+                });
+            }
+        }
+        buildEditorialHatchRing();
+
+        // Chuyển toàn bộ ảnh tĩnh SVG sang Base64 Data URL ngay khi tải trang
+        async function inlineAllImagesAsDataUrl(selector) {
+            const imgs = document.querySelectorAll(selector);
+            for (const img of imgs) {
+                const src = img.getAttribute('src');
+                if (!src || src.startsWith('data:')) continue;
+                try {
+                    const response = await fetch(src);
+                    const blob = await response.blob();
+                    await new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                            img.src = reader.result;
+                            resolve();
+                        };
+                        reader.readAsDataURL(blob);
+                    });
+                } catch (error) {
+                    console.error('Không thể inline ảnh:', src, error);
+                }
+            }
+        }
+        const inlineReadyPromise = Promise.all([
+            inlineAllImagesAsDataUrl('.banner-bg-img'),
+            inlineAllImagesAsDataUrl('.logo-img')
+        ]);
+
+        // ============================================================
+        // 1. QUẢN LÝ TRẠNG THÁI TEMPLATE & KÍCH THƯỚC
+        // ============================================================
+        const SIZE_PRESETS = {
+            portrait:  { width: 2160, height: 2700 },
+            landscape: { width: 2400, height: 1260 }
+        };
+
+        const state = {
+            template: 'classic',    // 'classic' | 'editorial'
+            sizePreset: 'portrait', // 'portrait' | 'landscape' | 'custom'
+            targetWidth: 2160,
+            targetHeight: 2700,
+            domWidth: 512,
+            domHeight: 640,
+            quoteScale: 1
+        };
+
+        const bannerEl = document.getElementById('banner-canvas');
+        const sizeBadgeEl = document.getElementById('size-badge');
+        const customSizeRow = document.getElementById('custom-size-row');
+        const inCustomW = document.getElementById('in-custom-w');
+        const inCustomH = document.getElementById('in-custom-h');
+        const groupTitleEl = document.getElementById('group-title');
+        const titleHintEl = document.getElementById('title-hint');
+
+        function clampDimension(val, fallback) {
+            const num = parseInt(val, 10);
+            if (isNaN(num)) return fallback;
+            return Math.min(5000, Math.max(200, num));
+        }
+
+        function updateBannerLayout() {
+            const w = state.targetWidth;
+            const h = state.targetHeight;
+            const aspect = w / h;
+
+            // Tính kích thước hiển thị (preview DOM) vừa vặn khung xem trước mà vẫn giữ đúng tỷ lệ gốc
+            const MAX_W = 680;
+            const MAX_H = 640;
+            let domW, domH;
+
+            if (w <= MAX_W && h <= MAX_H && Math.max(w, h) >= 380) {
+                domW = w;
+                domH = h;
+            } else {
+                const fitScale = Math.min(MAX_W / w, MAX_H / h);
+                domW = Math.round(w * fitScale);
+                domH = Math.round(h * fitScale);
+            }
+
+            state.domWidth = domW;
+            state.domHeight = domH;
+
+            const orientation = aspect < 1.15 ? 'portrait' : 'landscape';
+
+            bannerEl.style.width = `${domW}px`;
+            bannerEl.style.height = `${domH}px`;
+            bannerEl.setAttribute('data-template', state.template);
+            bannerEl.setAttribute('data-orientation', orientation);
+
+            // Hệ số tỷ lệ nội dung cho Template 1 (chuẩn 680x408 ở ngang, chuẩn 512x640 ở dọc)
+            const classicUnit = orientation === 'landscape'
+                ? Math.min(domW / 680, domH / 408)
+                : Math.min(domW / 512, domH / 640);
+            bannerEl.querySelector('.tpl-classic').style.setProperty('--c-u', classicUnit.toFixed(4));
+            bannerEl.querySelector('.tpl-classic').style.setProperty('--q-scale', state.quoteScale.toFixed(3));
+
+            // Hệ số tỷ lệ nội dung cho Template 2 (chuẩn 512x640 ở dọc, chuẩn 680x357 ở ngang)
+            const editorialUnit = orientation === 'portrait'
+                ? Math.min(domW / 512, domH / 640)
+                : Math.min(domW / 680, domH / 380);
+            bannerEl.querySelector('.tpl-editorial').style.setProperty('--e-u', editorialUnit.toFixed(4));
+            bannerEl.querySelector('.tpl-editorial').style.setProperty('--q-scale', state.quoteScale.toFixed(3));
+
+            // Cập nhật badge kích thước xuất ảnh
+            sizeBadgeEl.textContent = `Xuất ảnh: ${w} × ${h} px`;
+
+            // Gợi ý nhẹ cho trường Tiêu đề khi chọn Mẫu trích dẫn mới
+            if (state.template === 'editorial') {
+                groupTitleEl.classList.add('dimmed');
+                titleHintEl.textContent = '(Chỉ hiện ở Mẫu hiện có)';
+            } else {
+                groupTitleEl.classList.remove('dimmed');
+                titleHintEl.textContent = '';
+            }
+        }
+
+        // Lắng nghe chọn Template
+        document.querySelectorAll('#template-selector .option-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#template-selector .option-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.template = btn.dataset.template;
+                updateBannerLayout();
+            });
+        });
+
+        // Lắng nghe chọn Kích thước
+        document.querySelectorAll('#size-selector .option-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#size-selector .option-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const preset = btn.dataset.size;
+                state.sizePreset = preset;
+
+                if (preset === 'custom') {
+                    customSizeRow.classList.add('visible');
+                    state.targetWidth = clampDimension(inCustomW.value, 1080);
+                    state.targetHeight = clampDimension(inCustomH.value, 1080);
+                } else {
+                    customSizeRow.classList.remove('visible');
+                    state.targetWidth = SIZE_PRESETS[preset].width;
+                    state.targetHeight = SIZE_PRESETS[preset].height;
+                }
+                updateBannerLayout();
+            });
+        });
+
+        // Cập nhật khi nhập kích thước tùy chỉnh
+        function handleCustomSizeChange() {
+            if (state.sizePreset !== 'custom') return;
+            state.targetWidth = clampDimension(inCustomW.value, 1080);
+            state.targetHeight = clampDimension(inCustomH.value, 1080);
+            updateBannerLayout();
+        }
+        inCustomW.addEventListener('input', handleCustomSizeChange);
+        inCustomH.addEventListener('input', handleCustomSizeChange);
+
+        // Nút đảo Rộng <-> Cao
+        document.getElementById('btn-swap-size').addEventListener('click', () => {
+            const tmp = inCustomW.value;
+            inCustomW.value = inCustomH.value;
+            inCustomH.value = tmp;
+            handleCustomSizeChange();
+        });
+
+        // Slider chỉnh cỡ chữ trích dẫn
+        const quoteScaleInput = document.getElementById('in-quote-scale');
+        const quoteScaleVal = document.getElementById('quote-scale-val');
+        quoteScaleInput.addEventListener('input', () => {
+            const pct = parseInt(quoteScaleInput.value, 10) || 100;
+            state.quoteScale = pct / 100;
+            quoteScaleVal.textContent = `${pct}%`;
+            updateBannerLayout();
+        });
+
+        // Khởi tạo layout lần đầu
+        updateBannerLayout();
+
+        // ============================================================
+        // 2. ĐỒNG BỘ DỮ LIỆU TỪ FORM SANG CẢ 2 TEMPLATE
+        // ============================================================
+        const DEFAULT_TEXT = {
+            title: 'Tiêu đề bài viết',
+            quote: 'Nội dung đoạn trích dẫn.',
+            name: 'Tên tác giả',
+            job: 'Chức danh tác giả'
+        };
+
+        function bindMultiOutput(inputId, bindKey) {
+            const input = document.getElementById(inputId);
+            const outputs = document.querySelectorAll(`[data-bind="${bindKey}"]`);
+
+            input.addEventListener('input', function () {
+                const value = this.value;
+                outputs.forEach((el) => {
+                    el.innerText = value.length > 0 ? value : DEFAULT_TEXT[bindKey];
+                });
+            });
+        }
+
+        bindMultiOutput('in-title', 'title');
+        bindMultiOutput('in-quote', 'quote');
+        bindMultiOutput('in-name', 'name');
+        bindMultiOutput('in-title-job', 'job');
+
+        // ============================================================
+        // 3. XỬ LÝ ẢNH CHÂN DUNG (CROP ĐỘ PHÂN GIẢI CAO & LỌC MÀU)
+        // ============================================================
+        let cropper = null;
+        let originalCroppedCanvas = null; // Lưu bản gốc 600x600 để sắc nét khi xuất ảnh 2160x2700 / 2400x1260
+
+        document.getElementById('in-avatar').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                document.getElementById('image-to-crop').src = event.target.result;
+                document.getElementById('crop-modal').style.display = 'flex';
+
+                if (cropper) { cropper.destroy(); }
+                cropper = new Cropper(document.getElementById('image-to-crop'), {
+                    aspectRatio: 1,
+                    viewMode: 1,
+                    dragMode: 'move',
+                    autoCropArea: 1
+                });
+
+                e.target.value = '';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btn-cancel-crop').addEventListener('click', function () {
+            document.getElementById('crop-modal').style.display = 'none';
+        });
+
+        document.getElementById('btn-apply-crop').addEventListener('click', function () {
+            if (!cropper) return;
+
+            // Crop kích thước 600x600 để sắc nét ngay cả ở kích thước xuất lớn
+            originalCroppedCanvas = cropper.getCroppedCanvas({
+                width: 600,
+                height: 600
+            });
+
+            document.getElementById('crop-modal').style.display = 'none';
+            applyImageFilters();
+        });
+
+        document.getElementById('chk-grayscale').addEventListener('change', applyImageFilters);
+        document.getElementById('chk-remove-bg').addEventListener('change', applyImageFilters);
+
+        function applyImageFilters() {
+            if (!originalCroppedCanvas) return;
+
+            const targetSize = 600;
+            const canvas = document.createElement('canvas');
+            canvas.width = targetSize;
+            canvas.height = targetSize;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+            ctx.drawImage(originalCroppedCanvas, 0, 0, targetSize, targetSize);
+
+            const imageData = ctx.getImageData(0, 0, targetSize, targetSize);
+            const data = imageData.data;
+
+            const isGrayscale = document.getElementById('chk-grayscale').checked;
+            const isRemoveBg = document.getElementById('chk-remove-bg').checked;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+
+                // 1. Loại bỏ nền trắng (nếu bật)
+                if (isRemoveBg) {
+                    if (r >= 230 && g >= 230 && b >= 230) {
+                        data[i + 3] = 0;
+                        continue;
+                    }
+                }
+
+                // 2. Chuyển trắng đen (nếu bật và pixel đang hiển thị)
+                if (isGrayscale && data[i + 3] > 0) {
+                    const gray = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+                    data[i] = gray;
+                    data[i + 1] = gray;
+                    data[i + 2] = gray;
+                }
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+
+            const processedUrl = canvas.toDataURL('image/png');
+            document.querySelectorAll('.avatar-output').forEach((img) => {
+                img.src = processedUrl;
+            });
+        }
+
+        // ============================================================
+        // 4. XUẤT FILE ẢNH PNG ĐÚNG KÍCH THƯỚC ĐÃ CHỌN
+        // ============================================================
+        document.getElementById('btn-export').addEventListener('click', async function () {
+            const btn = this;
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Đang xuất ảnh...';
+
+            const originalBoxShadow = bannerEl.style.boxShadow;
+            bannerEl.style.boxShadow = 'none';
+
+            try {
+                // Đảm bảo font Google & ảnh SVG đã inline xong trước khi chụp
+                await Promise.all([inlineReadyPromise, document.fonts.ready]);
+
+                const targetW = state.targetWidth;
+                const targetH = state.targetHeight;
+                const captureScale = Math.max(targetW / state.domWidth, targetH / state.domHeight);
+
+                const renderedCanvas = await html2canvas(bannerEl, {
+                    scale: captureScale,
+                    width: state.domWidth,
+                    height: state.domHeight,
+                    backgroundColor: null,
+                    useCORS: true,
+                    logging: false
+                });
+
+                // Đảm bảo file xuất có kích thước pixel chính xác tuyệt đối targetW x targetH
+                let finalCanvas = renderedCanvas;
+                if (renderedCanvas.width !== targetW || renderedCanvas.height !== targetH) {
+                    const exactCanvas = document.createElement('canvas');
+                    exactCanvas.width = targetW;
+                    exactCanvas.height = targetH;
+                    const ctx = exactCanvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(renderedCanvas, 0, 0, targetW, targetH);
+                    finalCanvas = exactCanvas;
+                }
+
+                // Tạo định dạng ngày yyyymmdd
+                const date = new Date();
+                const yyyy = date.getFullYear();
+                const mm = String(date.getMonth() + 1).padStart(2, '0');
+                const dd = String(date.getDate()).padStart(2, '0');
+                const dateString = `${yyyy}${mm}${dd}`;
+
+                // Lấy tên tác giả, bỏ dấu, viết hoa chữ cái đầu và viết liền
+                const rawName = document.getElementById('in-name').value || 'TacGia';
+                const formattedName = rawName
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+                    .split(/\s+/)
+                    .filter(word => word.length > 0)
+                    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                    .join('');
+
+                const link = document.createElement('a');
+                link.download = `${dateString}_${formattedName}.png`;
+                link.href = finalCanvas.toDataURL('image/png');
+                link.click();
+            } catch (err) {
+                console.error('Lỗi xuất ảnh:', err);
+                alert('Không thể xuất ảnh. Vui lòng thử lại.');
+            } finally {
+                bannerEl.style.boxShadow = originalBoxShadow || '';
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        });
+    </script>
+</body>
+</html>
